@@ -14,6 +14,9 @@ const userSchema = new mongoose.Schema(
     emailOptIn: { type: Boolean, default: true },
     subscriptionEndsAt: { type: Date, default: null },
     renewalReminderSentAt: { type: Date, default: null },
+    // Set while a PayPal recurring subscription is active. PayPal bills it, so
+    // subscriptionEndsAt stays null and no renewal reminder is sent.
+    paypalSubscriptionId: { type: String, default: null },
   },
   { timestamps: true },
 );

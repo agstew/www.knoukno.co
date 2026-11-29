@@ -6,6 +6,7 @@ import adminRoutes from './routes/admin.js';
 import questionRoutes from './routes/questions.js';
 import scoreRoutes from './routes/scores.js';
 import emailRoutes from './routes/email.js';
+import billingRoutes from './routes/billing.js';
 
 export function createApp() {
   const app = express();
@@ -27,6 +28,7 @@ export function createApp() {
   app.use('/api/questions', questionRoutes);
   app.use('/api/scores', scoreRoutes);
   app.use('/api/email', emailRoutes);
+  app.use('/api/billing', billingRoutes);
 
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 

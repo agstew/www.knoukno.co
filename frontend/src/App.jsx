@@ -8,6 +8,7 @@ import Questions from './pages/Questions.jsx';
 import Grade from './pages/Grade.jsx';
 import Rated from './pages/Rated.jsx';
 import Average from './pages/Average.jsx';
+import BillingReturn from './pages/BillingReturn.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 function RequireAdmin({ children }) {
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/grade" element={<Grade />} />
           <Route path="/rated" element={<Rated />} />
           <Route path="/average" element={<Average />} />
+          <Route path="/billing/return" element={<BillingReturn />} />
           <Route
             path="/admin"
             element={
