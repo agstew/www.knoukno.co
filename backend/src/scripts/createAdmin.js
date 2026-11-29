@@ -1,27 +1,25 @@
-require('dotenv').config();
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
-const User = require('../models/User');
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import { v4 as uuidv4 } from 'uuid';
+import { User } from '../models/User.js';
 
-// Creates or updates the admin account from ADMIN_EMAIL and ADMIN_PASSWORD.
-async function run() {
-  const { ADMIN_EMAIL, ADMIN_PASSWORD, MONGODB_URI } = process.env;
-  if (!ADMIN_EMAIL || !ADMIN_PASSWORD || ADMIN_PASSWORD.length < 8) {
-    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 8 characters) in .env');
-  }
+const { MONGODB_URI, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 
-  await mongoose.connect(MONGODB_URI);
-  const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
-  await User.updateOne(
-    { email: ADMIN_EMAIL.toLowerCase().trim() },
-    { $set: { role: 'admin', passwordHash } },
-    { upsert: true }
-  );
-  console.log(`Admin account ready: ${ADMIN_EMAIL}`);
-  await mongoose.disconnect();
+if (!MONGODB_URI || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
+  console.error('Set MONGODB_URI, ADMIN_EMAIL and ADMIN_PASSWORD');
+  process.exit(1);
 }
 
-run().catch((err) => {
-  console.error(err.message);
-  process.exit(1);
-});
+await mongoose.connect(MONGODB_URI);
+const email = ADMIN_EMAIL.trim().toLowerCase();
+const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
+
+await User.findOneAndUpdate(
+  { email },
+  { $set: { role: 'admin', passwordHash }, $setOnInsert: { uuid: uuidv4() } },
+  { upsert: true },
+);
+
+console.log(`Admin ready: ${email}`);
+await mongoose.disconnect();

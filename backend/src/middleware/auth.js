@@ -1,32 +1,28 @@
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+import { User } from '../models/User.js';
+import { verifyToken } from '../utils/tokens.js';
 
-// Reads the token, then loads the user so role changes (e.g. after payment) apply immediately.
-async function requireAuth(req, res, next) {
-  const header = req.headers.authorization || '';
+export async function requireAuth(req, res, next) {
+  const header = req.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (!token) return res.status(401).json({ error: 'Missing token' });
+  if (!token) return res.status(401).json({ error: 'Authentication required' });
 
   let payload;
   try {
-    payload = jwt.verify(token, process.env.JWT_SECRET);
+    payload = verifyToken(token);
   } catch {
-    return res.status(401).json({ error: 'Invalid token' });
+    return res.status(401).json({ error: 'Invalid or expired token' });
   }
 
-  const user = await User.findById(payload.sub).select('email role paid emailOptIn');
-  if (!user) return res.status(401).json({ error: 'Invalid token' });
+  const user = await User.findOne({ uuid: payload.sub });
+  if (!user || user.tokenVersion !== payload.v) {
+    return res.status(401).json({ error: 'Session has ended' });
+  }
 
   req.user = user;
   return next();
 }
 
-function requireRole(...roles) {
-  return (req, res, next) => {
-    if (!req.user) return res.status(401).json({ error: 'Not authenticated' });
-    if (!roles.includes(req.user.role)) return res.status(403).json({ error: 'Forbidden' });
-    return next();
-  };
+export function requireAdmin(req, res, next) {
+  if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
+  return next();
 }
-
-module.exports = { requireAuth, requireRole };
