@@ -35,6 +35,7 @@ export async function sendDueRenewalReminders(now = new Date()) {
   const users = await User.find({
     subscriptionEndsAt: { $gt: now, $lte: new Date(now.getTime() + RENEWAL_WINDOW_DAYS * DAY_MS) },
     renewalReminderSentAt: null,
+    emailOptIn: true,
   });
   let sent = 0;
   for (const user of users) {

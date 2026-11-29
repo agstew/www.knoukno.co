@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeAll, afterAll } from '@jest/globals';
+import { describe, test, expect, beforeAll, afterAll, jest } from '@jest/globals';
 import { signEmailOptToken, verifyEmailOptToken } from '../src/utils/emailTokens.js';
 import { signToken } from '../src/utils/tokens.js';
 import { isRenewalDue, RENEWAL_WINDOW_DAYS } from '../src/services/notifications.js';
@@ -45,6 +45,17 @@ describe('renewal reminders', () => {
       isRenewalDue({ subscriptionEndsAt: endsIn(5), renewalReminderSentAt: now }, now),
     ).toBe(false);
     expect(isRenewalDue({ subscriptionEndsAt: endsIn(-1) }, now)).toBe(false);
+  });
+});
+
+describe('renewal reminder recipients', () => {
+  test('query only includes users who have not opted out', async () => {
+    const { User } = await import('../src/models/User.js');
+    const { sendDueRenewalReminders } = await import('../src/services/notifications.js');
+    const find = jest.spyOn(User, 'find').mockResolvedValue([]);
+    await sendDueRenewalReminders(new Date('2026-01-01T00:00:00Z'));
+    expect(find.mock.calls[0][0]).toMatchObject({ emailOptIn: true, renewalReminderSentAt: null });
+    find.mockRestore();
   });
 });
 
