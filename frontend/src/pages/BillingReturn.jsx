@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -29,11 +29,7 @@ export default function BillingReturn() {
     <section className="page">
       <h1>Your plan</h1>
       {status === 'working' && <p>Confirming your subscription…</p>}
-      {status === 'done' && (
-        <p>
-          Thank you. Your plan is active. <Link to="/questions/1">Start your questions</Link>
-        </p>
-      )}
+      {status === 'done' && <Navigate to={`/thankyou?plan=${encodeURIComponent(params.get('plan') ?? '')}`} replace />}
       {status === 'error' && (
         <p className="form-error">
           {error} <Link to="/price">Back to pricing</Link>
