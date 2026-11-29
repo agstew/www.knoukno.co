@@ -10,6 +10,7 @@
     "build": "vite build",
     "start": "node backend/src/server.js",
     "create-admin": "node backend/src/scripts/createAdmin.js",
+    "send-reminders": "node backend/src/scripts/sendRenewalReminders.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {

@@ -10,6 +10,10 @@ const userSchema = new mongoose.Schema(
     plan: { type: String, enum: Object.keys(PLAN_LIMITS), default: 'free' },
     // Incremented on logout so previously issued JWTs stop working.
     tokenVersion: { type: Number, default: 0 },
+    // Controls admin broadcasts and opt-in requests. Account emails are always sent.
+    emailOptIn: { type: Boolean, default: true },
+    subscriptionEndsAt: { type: Date, default: null },
+    renewalReminderSentAt: { type: Date, default: null },
   },
   { timestamps: true },
 );
